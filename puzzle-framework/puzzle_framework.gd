@@ -23,14 +23,26 @@ var difficulties_by_id : Dictionary[PuzzleDifficulty.Difficulty, PuzzleDifficult
 @export var settings : Array[PuzzleSetting] = []
 var settings_by_id : Dictionary[String, PuzzleSetting] = {}
 
+@export_group("Theme & Interface")
+@export var default_theme : Theme = preload("res://puzzle-framework/ui/puzzle_theme_default.tres")
+@export var font_heading : FontFile = preload("res://puzzle-framework/ui/fonts/LilitaOne-Regular.ttf")
+@export var font_body : FontFile = preload("res://puzzle-framework/ui/fonts/LilitaOne-Regular.ttf")
+
+@export_group("Audio")
+@export var voice_over_root : String = "ui/tutorial/audio"
+@export var bg_music : Array[AudioStream] = []
+
 var commands : PuzzleCommands
 
 var puzzle_seed := 0
 var state := State.MENU
+var config : PuzzleSettings
 var audio : PuzzleAudio
 var debug : PuzzleDebug
+
 var num_attempts := 0
-var num_attempts_same_puzzle := 0
+var num_attempts_same_puzzle := 1
+var num_attempts_per_difficulty : Dictionary[PuzzleDifficulty.Difficulty, int] = {}
 
 enum State
 {
@@ -41,6 +53,7 @@ enum State
 }
 
 signal puzzle_started()
+signal puzzle_reopened()
 signal puzzle_done(player_won:bool)
 
 func _enter_tree() -> void:
@@ -50,14 +63,14 @@ func _enter_tree() -> void:
 	debug = PuzzleDebug.new()
 	add_child(debug)
 	
-	for setting in settings:
-		settings_by_id[setting.key] = setting
-	
-	for difficulty in difficulties:
-		difficulties_by_id[difficulty.difficulty] = difficulty
+	config = PuzzleSettings.new()
+	config.initialize()
 
 func _ready() -> void:
-	pass
+	default_theme.default_font = font_body
+	ProjectSettings.set_setting("gui/theme/custom", default_theme)
+	
+	audio.load_background_music(bg_music)
 
 func go_back_to_menu() -> void:
 	change_state(State.MENU)
@@ -68,6 +81,9 @@ func prepare_attempt(retry := false) -> void:
 	num_attempts += 1
 	if retry: num_attempts_same_puzzle += 1
 	else: num_attempts_same_puzzle = 1
+	
+	if not (current_difficulty in num_attempts_per_difficulty): num_attempts_per_difficulty[current_difficulty] = 0
+	num_attempts_per_difficulty[current_difficulty] += 1
 
 func reload_current_puzzle() -> void:
 	prepare_attempt(true)
@@ -86,9 +102,18 @@ func start_puzzle() -> void:
 	audio.state_audio.play()
 	puzzle_started.emit()
 
+func reopen_puzzle() -> void:
+	change_state(State.PUZZLE)
+	commands.undo_last_turn()
+	puzzle_reopened.emit()
+
 func finish_puzzle(player_won := false) -> void:
 	change_state(State.DONE)
 	puzzle_done.emit(player_won)
 
 func change_state(s:State) -> void:
 	state = s
+
+func get_num_attempts_current_difficulty() -> int:
+	if not (current_difficulty in num_attempts_per_difficulty): return 0
+	return num_attempts_per_difficulty[current_difficulty]

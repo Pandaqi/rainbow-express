@@ -27,6 +27,7 @@ func _ready() -> void:
 	button_back.pressed.connect(_on_button_back_pressed)
 	button_settings.pressed.connect(_on_button_settings_pressed)
 	
+	heading.add_theme_font_override("font", PuzzleFramework.font_heading)
 	heading.set_text(PuzzleFramework.game_name)
 	
 	if OS.get_name() == "html5":

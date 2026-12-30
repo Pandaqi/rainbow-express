@@ -19,6 +19,7 @@ class_name PuzzleGameMenu
 @export var allow_next := true
 
 @export var size := 96.0
+@export var label_seed_color := Color.WHITE
 
 func _ready() -> void:
 	button_back.pressed.connect(_on_button_back_pressed)
@@ -29,15 +30,20 @@ func _ready() -> void:
 	
 	if not allow_back: button_back.hide()
 	if not allow_undo: button_undo.hide()
-	if not allow_next: button_next.hide()
-	if not allow_hint: button_hint.hide()
+	if (not allow_next) or PuzzleSettings.get_value("disable_hints_and_continue"): button_next.hide()
+	if (not allow_hint) or PuzzleSettings.get_value("disable_hints_and_continue"): button_hint.hide()
 	if not allow_restart: button_restart.hide()
 	
 	container.custom_minimum_size.y = size
 	
-	set_feedback("")
+	label_seed.add_theme_color_override("font_color", label_seed_color)
+	label_seed.add_theme_font_override("font", PuzzleFramework.font_heading)
+	label_feedback.add_theme_font_override("font", PuzzleFramework.font_heading)
+	
+	set_feedback(PuzzleSettings.get_difficulty().feedback)
 	set_label_text("Difficulty: " + PuzzleSettings.get_difficulty_string() + " | Seed: " + str(PuzzleFramework.puzzle_seed))
-
+	
+	PuzzleFramework.puzzle_reopened.connect(_on_puzzle_reopened)
 	PuzzleFramework.puzzle_done.connect(_on_puzzle_done)
 
 func set_label_text(txt:String) -> void:
@@ -60,8 +66,11 @@ func _on_button_hint_pressed() -> void:
 func _on_button_next_pressed() -> void:
 	PuzzleFramework.load_new_puzzle()
 
+func _on_puzzle_reopened() -> void:
+	show()
+
 func _on_puzzle_done(_player_won:bool) -> void:
-	queue_free()
+	hide()
 
 func set_feedback(txt:String) -> void:
 	label_feedback.set_text(txt)
