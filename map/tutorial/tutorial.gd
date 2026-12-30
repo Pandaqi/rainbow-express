@@ -33,4 +33,4 @@ func highlight_move(_car:Car, next_cell:Cell) -> void:
 		audio_explanation.play()
 	
 	var pos := next_cell.global_position
-	tween_active = PuzzleTutorial.play_pointer_tween(indicator, pos)
+	tween_active = PuzzleTween.play_pointer_tween(indicator, pos)

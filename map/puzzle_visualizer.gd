@@ -180,7 +180,7 @@ func get_next_solution_move() -> Cell:
 
 func on_visualization_done() -> void:
 	commands = PuzzleCommands.new()
-	commands.prepare_for_play()
+	commands.prepare_for_play(self)
 	commands.set_solution(generator.get_solution(self))
 	
 	PuzzleFramework.start_puzzle()
