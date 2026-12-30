@@ -43,7 +43,7 @@ func drive_cars() -> void:
 		drive_car()
 
 func drive_car() -> void:
-	var pathfinder := PathfinderRandom.new()
+	var pathfinder := PuzzlePathfinderRandom.new()
 	
 	# don't allow ending at start/end point of another truck
 	pathfinder.validity_callback = func(_a:CellData, b:CellData, length_remaining:int):
